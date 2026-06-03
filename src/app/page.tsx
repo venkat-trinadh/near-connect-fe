@@ -18,8 +18,8 @@ export default function HomePage() {
       router.replace('/auth/phone')
       return
     }
-    // Authenticated & verified — redirect to dashboard (to be built)
-    router.replace('/dashboard')
+    // Authenticated & phone verified — go to onboarding which handles resume + complete redirect
+    router.replace('/onboarding')
   }, [router])
 
   return (

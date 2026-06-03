@@ -26,6 +26,20 @@ export interface AuthData {
   user: SafeUser
 }
 
+export interface OnboardingStatus {
+  isOnboardingComplete: boolean
+  onboardingStep: number
+  displayName: string | null
+  bio: string | null
+  gender: 'MALE' | 'FEMALE' | 'PREFER_NOT_TO_SAY' | null
+  genderVisible: boolean
+  avatarId: string | null
+  interests: string[]
+  locationGranted: boolean
+  locationArea: string | null
+  username: string | null
+}
+
 class ApiError extends Error {
   constructor(
     public statusCode: number,
@@ -66,6 +80,7 @@ async function request<T>(
 }
 
 export const api = {
+  // ─── Auth ──────────────────────────────────────────────────────────────────
   register: (body: { fullName: string; email: string; password: string }) =>
     request<AuthData>('/auth/register', { method: 'POST', body: JSON.stringify(body) }),
 
@@ -92,6 +107,39 @@ export const api = {
     request<null>('/auth/resend-verification', { method: 'POST', body: JSON.stringify(body) }),
 
   googleAuthUrl: () => `${BASE_URL}/auth/google`,
+
+  // ─── Onboarding ────────────────────────────────────────────────────────────
+  onboardingStatus: () =>
+    request<OnboardingStatus>('/onboarding/status'),
+
+  saveBasicInfo: (body: {
+    displayName: string
+    bio?: string
+    gender: string
+    genderVisible?: boolean
+  }) => request<null>('/onboarding/basic-info', { method: 'PATCH', body: JSON.stringify(body) }),
+
+  saveAvatar: (body: { avatarId: string }) =>
+    request<null>('/onboarding/avatar', { method: 'PATCH', body: JSON.stringify(body) }),
+
+  saveInterests: (body: { interests: string[] }) =>
+    request<null>('/onboarding/interests', { method: 'PATCH', body: JSON.stringify(body) }),
+
+  saveLocation: (body: {
+    locationGranted: boolean
+    latitude?: number
+    longitude?: number
+    locationArea?: string
+  }) => request<null>('/onboarding/location', { method: 'PATCH', body: JSON.stringify(body) }),
+
+  checkUsername: (handle: string) =>
+    request<{ available: boolean }>(`/onboarding/username/check/${encodeURIComponent(handle)}`),
+
+  saveUsername: (body: { username: string }) =>
+    request<{ username: string }>('/onboarding/username', { method: 'PATCH', body: JSON.stringify(body) }),
+
+  completeOnboarding: () =>
+    request<null>('/onboarding/complete', { method: 'POST' }),
 }
 
 export { ApiError }

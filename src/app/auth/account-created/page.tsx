@@ -91,10 +91,10 @@ export default function AccountCreatedPage() {
         {/* CTAs */}
         <div className="flex w-full flex-col gap-3">
           <Link
-            href="/"
+            href="/onboarding"
             className="flex items-center justify-center rounded-lg bg-[#4648D4] py-3 text-sm font-semibold text-white shadow-sm shadow-[#4648D4]/30 transition-all hover:bg-[#3335b0] active:scale-[0.98]"
           >
-            Continue to App
+            Set Up Your Profile
           </Link>
           <Link
             href="/settings/preferences"
