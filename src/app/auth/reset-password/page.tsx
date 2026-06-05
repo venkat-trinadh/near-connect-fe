@@ -31,7 +31,7 @@ const schema = z
 
 type FormData = z.infer<typeof schema>
 
-export default function ResetPasswordPage() {
+function ResetPasswordContent() {
   const router = useRouter()
   const searchParams = useSearchParams()
   const token = searchParams.get('token') ?? ''
@@ -78,7 +78,6 @@ export default function ResetPasswordPage() {
 
   return (
     <div className="flex min-h-screen flex-col bg-[#F8F9FF]">
-      {/* Header */}
       <header className="flex items-center justify-between border-b border-[#E2E8F0] bg-white px-4 py-3 sm:px-6">
         <Link
           href="/auth/sign-in"
@@ -91,10 +90,8 @@ export default function ResetPasswordPage() {
         <div className="w-9" />
       </header>
 
-      {/* Content */}
       <main className="flex flex-1 items-center justify-center px-4 py-10 sm:px-6">
         <div className="w-full max-w-md">
-          {/* Icon + heading */}
           <div className="mb-6 flex flex-col items-center gap-4 text-center">
             <div className="flex size-16 items-center justify-center rounded-2xl bg-[#4648D4]/10">
               <ShieldCheck className="size-8 text-[#4648D4]" />
@@ -105,7 +102,6 @@ export default function ResetPasswordPage() {
             </div>
           </div>
 
-          {/* Card */}
           <div className="rounded-2xl border border-[#E2E8F0] bg-white p-6 shadow-sm">
             <form onSubmit={handleSubmit(onSubmit)} className="flex flex-col gap-4" noValidate>
               <div className="flex flex-col gap-1.5">
@@ -127,11 +123,10 @@ export default function ResetPasswordPage() {
                 error={errors.confirmPassword?.message}
               />
 
-              {/* Security note */}
               <div className="flex gap-2 rounded-lg bg-[#F8F9FF] p-3">
                 <Info className="mt-0.5 size-4 shrink-0 text-[#4648D4]" />
                 <p className="text-xs leading-relaxed text-[#94A3B8]">
-                  Use 8+ characters with a mix of uppercase, lowercase, and numbers for a strong password.
+                  Use 8+ characters with a mix of uppercase, lowercase, and numbers.
                 </p>
               </div>
 
@@ -148,7 +143,10 @@ export default function ResetPasswordPage() {
               >
                 {isSubmitting ? (
                   <span className="flex items-center gap-2">
-                    <LoadingSpinner />
+                    <svg className="size-4 animate-spin" viewBox="0 0 24 24" fill="none">
+                      <circle className="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" strokeWidth="4" />
+                      <path className="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4z" />
+                    </svg>
                     Resetting...
                   </span>
                 ) : (
@@ -163,11 +161,10 @@ export default function ResetPasswordPage() {
   )
 }
 
-function LoadingSpinner() {
+export default function ResetPasswordPage() {
   return (
-    <svg className="size-4 animate-spin" viewBox="0 0 24 24" fill="none">
-      <circle className="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" strokeWidth="4" />
-      <path className="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4z" />
-    </svg>
+    <React.Suspense fallback={<div className="flex min-h-screen items-center justify-center bg-[#F8F9FF]" />}>
+      <ResetPasswordContent />
+    </React.Suspense>
   )
 }
