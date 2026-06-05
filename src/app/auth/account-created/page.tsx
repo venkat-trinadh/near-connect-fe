@@ -83,7 +83,7 @@ export default function AccountCreatedPage() {
           <div className="mt-4 border-t border-[#E2E8F0] pt-4">
             <div className="flex items-center gap-3 text-sm text-[#94A3B8]">
               <span className="flex size-6 items-center justify-center rounded-full bg-emerald-50 text-emerald-500 text-xs">✓</span>
-              Phone verified
+              Email verified
             </div>
           </div>
         </div>

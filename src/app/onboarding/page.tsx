@@ -47,7 +47,7 @@ export default function OnboardingWelcomePage() {
         const { isOnboardingComplete, onboardingStep } = res.data
 
         if (isOnboardingComplete) {
-          router.replace('/dashboard')
+          router.replace('/discover')
           return
         }
 

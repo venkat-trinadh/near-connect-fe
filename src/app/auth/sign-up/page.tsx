@@ -58,7 +58,7 @@ export default function SignUpPage() {
       const res = await api.register(data)
       setToken(res.data.accessToken)
       setStoredUser(res.data.user)
-      router.push('/auth/phone')
+      router.push('/auth/account-created')
     } catch (err) {
       if (err instanceof ApiError) {
         setFormError(err.message)

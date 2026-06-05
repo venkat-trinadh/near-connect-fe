@@ -8,7 +8,7 @@ import { NearConnectLogo } from '@/components/auth/near-connect-logo'
 
 type Status = 'loading' | 'success' | 'error'
 
-export default function VerifyEmailPage() {
+function VerifyEmailContent() {
   const searchParams = useSearchParams()
   const token = searchParams.get('token') ?? ''
   const [status, setStatus] = React.useState<Status>('loading')
@@ -21,7 +21,9 @@ export default function VerifyEmailPage() {
       return
     }
 
-    fetch(`${process.env.NEXT_PUBLIC_API_URL ?? 'http://localhost:3000/api/v1'}/auth/verify-email?token=${token}`)
+    fetch(
+      `${process.env.NEXT_PUBLIC_API_URL ?? 'http://localhost:3000/api/v1'}/auth/verify-email?token=${token}`,
+    )
       .then((r) => r.json())
       .then((json) => {
         if (json.success) {
@@ -92,5 +94,13 @@ export default function VerifyEmailPage() {
         )}
       </div>
     </div>
+  )
+}
+
+export default function VerifyEmailPage() {
+  return (
+    <React.Suspense fallback={<div className="flex min-h-screen items-center justify-center bg-[#F8F9FF]" />}>
+      <VerifyEmailContent />
+    </React.Suspense>
   )
 }

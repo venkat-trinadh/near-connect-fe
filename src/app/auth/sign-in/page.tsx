@@ -40,12 +40,7 @@ export default function SignInPage() {
       const res = await api.login(data)
       setToken(res.data.accessToken)
       setStoredUser(res.data.user)
-
-      if (!res.data.user.isPhoneVerified) {
-        router.push('/auth/phone')
-      } else {
-        router.push('/')
-      }
+      router.push('/')
     } catch (err) {
       if (err instanceof ApiError) {
         setFormError(err.message)

@@ -8,7 +8,7 @@ import { Mail, ArrowLeft } from 'lucide-react'
 import { api } from '@/lib/api'
 import { NearConnectLogo } from '@/components/auth/near-connect-logo'
 
-export default function CheckEmailPage() {
+function CheckEmailContent() {
   const searchParams = useSearchParams()
   const email = searchParams.get('email') ?? ''
   const [resent, setResent] = React.useState(false)
@@ -26,13 +26,11 @@ export default function CheckEmailPage() {
   }
 
   function handleOpenEmail() {
-    // Attempt to open default mail client
     window.location.href = 'mailto:'
   }
 
   return (
     <div className="flex min-h-screen flex-col bg-[#F8F9FF]">
-      {/* Header */}
       <header className="flex items-center justify-between border-b border-[#E2E8F0] bg-white px-4 py-3 sm:px-6">
         <Link
           href="/auth/forgot-password"
@@ -45,15 +43,12 @@ export default function CheckEmailPage() {
         <div className="w-9" />
       </header>
 
-      {/* Content */}
       <main className="flex flex-1 items-center justify-center px-4 py-10 sm:px-6">
         <div className="flex w-full max-w-md flex-col items-center gap-6 text-center">
-          {/* Icon */}
           <div className="flex size-20 items-center justify-center rounded-2xl bg-[#4648D4]/10">
             <Mail className="size-10 text-[#4648D4]" />
           </div>
 
-          {/* Heading */}
           <div>
             <h1 className="text-2xl font-bold text-[#0B1C30]">Check Your Email</h1>
             <p className="mt-2 text-sm text-[#94A3B8]">
@@ -61,7 +56,6 @@ export default function CheckEmailPage() {
             </p>
           </div>
 
-          {/* Info card */}
           <div className="w-full rounded-2xl border border-[#E2E8F0] bg-white p-5 shadow-sm">
             <div className="flex items-center gap-3">
               <div className="flex size-10 shrink-0 items-center justify-center rounded-full bg-emerald-50">
@@ -69,9 +63,7 @@ export default function CheckEmailPage() {
               </div>
               <div className="text-left">
                 <p className="text-sm font-semibold text-[#0B1C30]">Link Sent Successfully</p>
-                {email && (
-                  <p className="text-xs text-[#94A3B8]">To: {email}</p>
-                )}
+                {email && <p className="text-xs text-[#94A3B8]">To: {email}</p>}
               </div>
             </div>
             <div className="mt-4 rounded-lg bg-[#F8F9FF] px-3 py-2 text-xs leading-relaxed text-[#94A3B8]">
@@ -79,7 +71,6 @@ export default function CheckEmailPage() {
             </div>
           </div>
 
-          {/* CTA */}
           <div className="flex w-full flex-col gap-3">
             <button
               type="button"
@@ -91,9 +82,7 @@ export default function CheckEmailPage() {
             </button>
 
             {resent ? (
-              <p className="text-sm text-emerald-600 font-medium">
-                ✓ Resent successfully
-              </p>
+              <p className="text-sm text-emerald-600 font-medium">✓ Resent successfully</p>
             ) : (
               <button
                 type="button"
@@ -115,5 +104,13 @@ export default function CheckEmailPage() {
         </div>
       </main>
     </div>
+  )
+}
+
+export default function CheckEmailPage() {
+  return (
+    <React.Suspense fallback={<div className="flex min-h-screen items-center justify-center bg-[#F8F9FF]" />}>
+      <CheckEmailContent />
+    </React.Suspense>
   )
 }

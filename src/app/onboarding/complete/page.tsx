@@ -66,7 +66,7 @@ export default function CompletePage() {
     setLoading(true)
     try {
       await api.completeOnboarding()
-      router.push('/dashboard')
+      router.push('/discover')
     } catch (err) {
       toast.error(err instanceof ApiError ? err.message : 'Something went wrong. Please try again.')
       setLoading(false)

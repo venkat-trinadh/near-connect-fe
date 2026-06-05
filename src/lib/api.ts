@@ -1,5 +1,7 @@
 const BASE_URL = process.env.NEXT_PUBLIC_API_URL ?? 'http://localhost:3000/api/v1'
 
+// ─── Response types ───────────────────────────────────────────────────────────
+
 export interface ApiResponse<T = null> {
   success: boolean
   message: string
@@ -40,7 +42,68 @@ export interface OnboardingStatus {
   username: string | null
 }
 
-class ApiError extends Error {
+// ─── Discover types ───────────────────────────────────────────────────────────
+
+export interface DiscoverCountData {
+  count: number
+  area: string
+}
+
+export interface DiscoverProfile {
+  id: number
+  name: string | null
+  username: string | null
+  avatarId: string | null
+  distance: string
+  distanceKm: number
+  area: string
+  bio: string
+  sharedInterests: string[]
+  otherInterests: string[]
+  interests: string[]
+  occupation: string | null
+  languages: string[]
+  verified: boolean
+  joined: string
+}
+
+// ─── Connection types ─────────────────────────────────────────────────────────
+
+export interface ConnectionRequestData {
+  requestId: number
+  status: string
+}
+
+export interface ConnectionUser {
+  id: number
+  displayName: string | null
+  username: string | null
+  avatarId: string | null
+  locationArea: string | null
+}
+
+export interface Connection {
+  requestId: number
+  connectedAt: string
+  user: ConnectionUser
+}
+
+export interface SentRequest {
+  requestId: number
+  status: string
+  sentAt: string
+  to: ConnectionUser
+}
+
+export interface IncomingRequest {
+  requestId: number
+  sentAt: string
+  from: ConnectionUser
+}
+
+// ─── Error class ──────────────────────────────────────────────────────────────
+
+export class ApiError extends Error {
   constructor(
     public statusCode: number,
     message: string,
@@ -50,24 +113,22 @@ class ApiError extends Error {
   }
 }
 
+// ─── Core fetch helpers ───────────────────────────────────────────────────────
+
+function getAuthHeaders(): Record<string, string> {
+  const token = typeof window !== 'undefined' ? localStorage.getItem('access_token') : null
+  const headers: Record<string, string> = { 'Content-Type': 'application/json' }
+  if (token) headers['Authorization'] = `Bearer ${token}`
+  return headers
+}
+
 async function request<T>(
   path: string,
   options: RequestInit = {},
 ): Promise<ApiResponse<T>> {
-  const token = typeof window !== 'undefined' ? localStorage.getItem('access_token') : null
-
-  const headers: Record<string, string> = {
-    'Content-Type': 'application/json',
-    ...(options.headers as Record<string, string>),
-  }
-
-  if (token) {
-    headers['Authorization'] = `Bearer ${token}`
-  }
-
   const res = await fetch(`${BASE_URL}${path}`, {
     ...options,
-    headers,
+    headers: { ...getAuthHeaders(), ...(options.headers as Record<string, string>) },
   })
 
   const json: ApiResponse<T> = await res.json()
@@ -79,8 +140,31 @@ async function request<T>(
   return json
 }
 
+/** For endpoints that return 204 No Content — returns null when exhausted */
+async function requestOptional<T>(
+  path: string,
+  options: RequestInit = {},
+): Promise<ApiResponse<T> | null> {
+  const res = await fetch(`${BASE_URL}${path}`, {
+    ...options,
+    headers: { ...getAuthHeaders(), ...(options.headers as Record<string, string>) },
+  })
+
+  if (res.status === 204) return null
+
+  const json: ApiResponse<T> = await res.json()
+
+  if (!json.success) {
+    throw new ApiError(res.status, json.message)
+  }
+
+  return json
+}
+
+// ─── API surface ──────────────────────────────────────────────────────────────
+
 export const api = {
-  // ─── Auth ──────────────────────────────────────────────────────────────────
+  // ── Auth ────────────────────────────────────────────────────────────────────
   register: (body: { fullName: string; email: string; password: string }) =>
     request<AuthData>('/auth/register', { method: 'POST', body: JSON.stringify(body) }),
 
@@ -108,9 +192,8 @@ export const api = {
 
   googleAuthUrl: () => `${BASE_URL}/auth/google`,
 
-  // ─── Onboarding ────────────────────────────────────────────────────────────
-  onboardingStatus: () =>
-    request<OnboardingStatus>('/onboarding/status'),
+  // ── Onboarding ──────────────────────────────────────────────────────────────
+  onboardingStatus: () => request<OnboardingStatus>('/onboarding/status'),
 
   saveBasicInfo: (body: {
     displayName: string
@@ -136,10 +219,46 @@ export const api = {
     request<{ available: boolean }>(`/onboarding/username/check/${encodeURIComponent(handle)}`),
 
   saveUsername: (body: { username: string }) =>
-    request<{ username: string }>('/onboarding/username', { method: 'PATCH', body: JSON.stringify(body) }),
+    request<{ username: string }>('/onboarding/username', {
+      method: 'PATCH',
+      body: JSON.stringify(body),
+    }),
 
-  completeOnboarding: () =>
-    request<null>('/onboarding/complete', { method: 'POST' }),
+  completeOnboarding: () => request<null>('/onboarding/complete', { method: 'POST' }),
+
+  // ── Discover ────────────────────────────────────────────────────────────────
+  discoverCount: (lat: number, lng: number, radius = 10) => {
+    const p = new URLSearchParams({ lat: String(lat), lng: String(lng), radius: String(radius) })
+    return request<DiscoverCountData>(`/discover/count?${p}`)
+  },
+
+  /** Returns null when backend responds 204 (all nearby people already seen) */
+  discoverNext: (lat: number, lng: number, radius = 10, seen: number[] = []) => {
+    const p = new URLSearchParams({ lat: String(lat), lng: String(lng), radius: String(radius) })
+    if (seen.length) p.set('seen', seen.join(','))
+    return requestOptional<DiscoverProfile>(`/discover/next?${p}`)
+  },
+
+  // ── Connections ─────────────────────────────────────────────────────────────
+  sendConnectionRequest: (targetUserId: number) =>
+    request<ConnectionRequestData>('/connections/request', {
+      method: 'POST',
+      body: JSON.stringify({ targetUserId }),
+    }),
+
+  listConnections: () => request<Connection[]>('/connections'),
+
+  listSentRequests: () => request<SentRequest[]>('/connections/requests/sent'),
+
+  listIncomingRequests: () => request<IncomingRequest[]>('/connections/requests/incoming'),
+
+  acceptRequest: (requestId: number) =>
+    request<ConnectionRequestData>(`/connections/requests/${requestId}/accept`, {
+      method: 'PATCH',
+    }),
+
+  rejectRequest: (requestId: number) =>
+    request<ConnectionRequestData>(`/connections/requests/${requestId}/reject`, {
+      method: 'PATCH',
+    }),
 }
-
-export { ApiError }
