@@ -120,7 +120,7 @@ export function BottomNav() {
 
   function handleNav(item: NavItem) {
     if (pathname === item.href) return
-    if (item.href === '/discover') {
+    if (item.href === '/discover' || item.href === '/connections') {
       router.push(item.href)
       return
     }

@@ -42,7 +42,7 @@ function useNavAction(onClose?: () => void) {
   return function handleNav(item: NavItem) {
     onClose?.()
     if (pathname === item.href) return
-    if (item.href === '/discover') { router.push(item.href); return }
+    if (item.href === '/discover' || item.href === '/connections') { router.push(item.href); return }
     toast.info(`${item.label} — coming soon!`, { duration: 2000 })
   }
 }
