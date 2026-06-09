@@ -118,6 +118,54 @@ export interface UserProfile {
   joined: string
 }
 
+// ─── Message types ────────────────────────────────────────────────────────────
+
+export type MessageStatus = 'SENT' | 'DELIVERED' | 'READ'
+export type ChatStatus   = 'ACTIVE' | 'REMOVED' | 'BLOCKED'
+
+export interface ConversationUser {
+  id: number
+  displayName: string | null
+  username: string | null
+  avatarId: string | null
+  lastSeenAt: string | null
+}
+
+export interface LastMessage {
+  id: number
+  senderId: number
+  content: string | null
+  status: MessageStatus
+  createdAt: string
+  deletedForEveryone: boolean
+}
+
+export interface Conversation {
+  user: ConversationUser
+  lastMessage: LastMessage | null
+  unreadCount: number
+  isOnline?: boolean
+}
+
+export interface Message {
+  id: number
+  senderId: number
+  receiverId: number
+  content: string | null
+  status: MessageStatus
+  deletedForEveryone: boolean
+  readAt: string | null
+  createdAt: string
+  updatedAt: string
+}
+
+export interface ChatData {
+  messages: Message[]
+  nextCursor: number | null
+  chatStatus: ChatStatus
+  otherUser: ConversationUser
+}
+
 // ─── Error class ──────────────────────────────────────────────────────────────
 
 export class ApiError extends Error {
@@ -293,4 +341,26 @@ export const api = {
     request<{ requestId: number }>(`/connections/${requestId}`, {
       method: 'DELETE',
     }),
+
+  // ── Messages ────────────────────────────────────────────────────────────────
+  getConversations: () => request<Conversation[]>('/messages/conversations'),
+
+  getChatMessages: (userId: number, cursor?: number, limit = 20) => {
+    const p = new URLSearchParams({ limit: String(limit) })
+    if (cursor) p.set('cursor', String(cursor))
+    return request<ChatData>(`/messages/chat/${userId}?${p}`)
+  },
+
+  deleteMessage: (messageId: number, scope: 'ME' | 'EVERYONE') =>
+    request<{ messageId: number }>(`/messages/${messageId}`, {
+      method: 'DELETE',
+      body: JSON.stringify({ scope }),
+    }),
+
+  hideConversation: (userId: number) =>
+    request<{ otherUserId: number }>(`/messages/conversation/${userId}`, {
+      method: 'DELETE',
+    }),
+
+  getIceBreakerSuggestions: () => request<string[]>('/messages/suggestions'),
 }

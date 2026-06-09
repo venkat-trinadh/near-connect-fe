@@ -77,8 +77,8 @@ const NAV_ITEMS: NavItem[] = [
     ),
   },
   {
-    label: 'Notifications',
-    href: '/notifications',
+    label: 'Calls',
+    href: '/calls',
     icon: (active) => (
       <svg
         className={`size-6 ${active ? 'text-indigo-600' : 'text-gray-400'}`}
@@ -89,8 +89,7 @@ const NAV_ITEMS: NavItem[] = [
         strokeLinecap="round"
         strokeLinejoin="round"
       >
-        <path d="M18 8A6 6 0 006 8c0 7-3 9-3 9h18s-3-2-3-9" />
-        <path d="M13.73 21a2 2 0 01-3.46 0" />
+        <path d="M22 16.92v3a2 2 0 01-2.18 2 19.79 19.79 0 01-8.63-3.07A19.5 19.5 0 013.07 10.8 19.79 19.79 0 01.07 2.18 2 2 0 012 0h3a2 2 0 012 1.72c.127.96.361 1.903.7 2.81a2 2 0 01-.45 2.11L6.09 7.91a16 16 0 006 6l1.27-1.27a2 2 0 012.11-.45c.907.339 1.85.573 2.81.7A2 2 0 0122 16.92z" />
       </svg>
     ),
   },
@@ -120,7 +119,7 @@ export function BottomNav() {
 
   function handleNav(item: NavItem) {
     if (pathname === item.href) return
-    if (item.href === '/discover' || item.href === '/connections') {
+    if (item.href === '/discover' || item.href === '/connections' || item.href === '/messages') {
       router.push(item.href)
       return
     }

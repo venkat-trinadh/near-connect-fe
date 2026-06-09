@@ -7,7 +7,7 @@ import {
   Compass,
   Users,
   MessageCircle,
-  Bell,
+  Phone,
   User,
   Settings,
 } from 'lucide-react'
@@ -25,7 +25,7 @@ const MAIN_NAV: NavItem[] = [
   { label: 'Discover',      href: '/discover',      Icon: Compass       },
   { label: 'Connections',   href: '/connections',   Icon: Users         },
   { label: 'Messages',      href: '/messages',      Icon: MessageCircle },
-  { label: 'Notifications', href: '/notifications', Icon: Bell          },
+  { label: 'Calls',         href: '/calls',         Icon: Phone         },
   { label: 'Profile',       href: '/profile',       Icon: User          },
 ]
 
@@ -42,7 +42,7 @@ function useNavAction(onClose?: () => void) {
   return function handleNav(item: NavItem) {
     onClose?.()
     if (pathname === item.href) return
-    if (item.href === '/discover' || item.href === '/connections') { router.push(item.href); return }
+    if (item.href === '/discover' || item.href === '/connections' || item.href === '/messages') { router.push(item.href); return }
     toast.info(`${item.label} — coming soon!`, { duration: 2000 })
   }
 }

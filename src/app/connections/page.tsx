@@ -174,6 +174,7 @@ interface ConnectedTabProps {
 }
 
 function ConnectedTab({ connections, loading, onViewProfile, onRemove }: ConnectedTabProps) {
+  const router = useRouter()
   const [openMenuId, setOpenMenuId] = React.useState<number | null>(null)
 
   if (loading) return <Spinner />
@@ -217,7 +218,7 @@ function ConnectedTab({ connections, loading, onViewProfile, onRemove }: Connect
           {/* Actions */}
           <div className="flex shrink-0 items-center gap-1.5">
             <button
-              onClick={() => toast.info('Messages — coming soon!')}
+              onClick={() => router.push(`/messages/${conn.user.id}`)}
               className="flex items-center gap-1.5 rounded-lg bg-indigo-600 px-3 py-1.5 text-xs font-semibold text-white transition-colors hover:bg-indigo-700 active:scale-[0.97]"
             >
               <MessageCircle className="size-3.5" />
@@ -714,7 +715,7 @@ function RemoveSheet({ connection, removing, onConfirm, onCancel }: RemoveSheetP
 
 // ─── Main page ────────────────────────────────────────────────────────────────
 
-export default function ConnectionsPage() {
+function ConnectionsContent() {
   const router = useRouter()
   const searchParams = useSearchParams()
 
@@ -944,5 +945,13 @@ export default function ConnectionsPage() {
         onCancel={() => setRemoveTarget(null)}
       />
     </div>
+  )
+}
+
+export default function ConnectionsPage() {
+  return (
+    <React.Suspense>
+      <ConnectionsContent />
+    </React.Suspense>
   )
 }
