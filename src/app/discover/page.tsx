@@ -87,6 +87,26 @@ function getLocation(): Promise<UserLocation | null> {
   })
 }
 
+async function reverseGeocode(lat: number, lng: number): Promise<string> {
+  try {
+    const res = await fetch(
+      `https://nominatim.openstreetmap.org/reverse?lat=${lat}&lon=${lng}&format=json&accept-language=en`,
+      { headers: { 'User-Agent': 'NearConnect/1.0' } },
+    )
+    const data = await res.json()
+    return (
+      data.address?.suburb ||
+      data.address?.neighbourhood ||
+      data.address?.city_district ||
+      data.address?.town ||
+      data.address?.city ||
+      'Your area'
+    )
+  } catch {
+    return 'Your area'
+  }
+}
+
 // ─── Interest tag components ──────────────────────────────────────────────────
 
 function SharedTag({ label }: { label: string }) {
@@ -261,11 +281,13 @@ export default function DiscoverPage() {
     getLocation().then(async (loc) => {
       if (!loc) { setScreen('no-location'); return }
       setLocation(loc)
+      // Reverse-geocode the real current area before calling the API,
+      // so both the display label and the stored locationArea are accurate.
+      const area = await reverseGeocode(loc.lat, loc.lng)
+      setLocationArea(area)
       try {
-        // Fetch area name + count for display (count only used for area label)
-        const res = await api.discoverCount(loc.lat, loc.lng, RADIUS_STEPS[0])
+        const res = await api.discoverCount(loc.lat, loc.lng, RADIUS_STEPS[0], area)
         setNearbyCount(res.data.count)
-        setLocationArea(res.data.area)
       } catch { /* silent — still show landing */ }
       setScreen('landing')
     })
@@ -281,7 +303,7 @@ export default function DiscoverPage() {
 
     searchTimerRef.current = setTimeout(async () => {
       try {
-        const result = await api.discoverNext(location.lat, location.lng, r, currentSeenIds)
+        const result = await api.discoverNext(location.lat, location.lng, r, currentSeenIds, locationArea !== 'your area' ? locationArea : undefined)
 
         if (result === null) {
           // Nobody found at this radius
@@ -360,10 +382,11 @@ export default function DiscoverPage() {
     getLocation().then(async (loc) => {
       if (!loc) { setScreen('no-location'); return }
       setLocation(loc)
+      const area = await reverseGeocode(loc.lat, loc.lng)
+      setLocationArea(area)
       try {
-        const res = await api.discoverCount(loc.lat, loc.lng, RADIUS_STEPS[0])
+        const res = await api.discoverCount(loc.lat, loc.lng, RADIUS_STEPS[0], area)
         setNearbyCount(res.data.count)
-        setLocationArea(res.data.area)
       } catch { /* silent */ }
       setScreen('landing')
     })
@@ -896,7 +919,7 @@ export default function DiscoverPage() {
                 </div>
                 <div className="mt-5 flex flex-col gap-3">
                   <button
-                    onClick={() => toast.info('My Requests — coming soon!')}
+                    onClick={() => router.push('/connections?tab=requests')}
                     className="flex w-full items-center justify-center gap-2 rounded-2xl py-3.5 text-sm font-bold text-white shadow-lg transition-all active:scale-[0.98]"
                     style={{ background: '#4648D4', boxShadow: '0 8px 24px rgba(70,72,212,0.25)' }}
                   >
@@ -968,7 +991,7 @@ export default function DiscoverPage() {
 
                   {/* Secondary: Connections */}
                   <button
-                    onClick={() => toast.info('Connections — coming soon!')}
+                    onClick={() => router.push('/connections')}
                     className="flex w-full items-center justify-center gap-2 rounded-2xl border-2 border-indigo-200 bg-white py-3.5 text-sm font-semibold text-indigo-700 transition-all hover:bg-indigo-50 active:scale-[0.98]"
                   >
                     <Users className="size-4" />

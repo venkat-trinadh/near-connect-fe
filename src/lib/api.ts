@@ -101,6 +101,23 @@ export interface IncomingRequest {
   from: ConnectionUser
 }
 
+export interface UserProfile {
+  id: number
+  name: string | null
+  username: string | null
+  avatarId: string | null
+  bio: string
+  area: string
+  distance: string | null
+  sharedInterests: string[]
+  otherInterests: string[]
+  interests: string[]
+  occupation: string | null
+  languages: string[]
+  verified: boolean
+  joined: string
+}
+
 // ─── Error class ──────────────────────────────────────────────────────────────
 
 export class ApiError extends Error {
@@ -227,15 +244,17 @@ export const api = {
   completeOnboarding: () => request<null>('/onboarding/complete', { method: 'POST' }),
 
   // ── Discover ────────────────────────────────────────────────────────────────
-  discoverCount: (lat: number, lng: number, radius = 10) => {
+  discoverCount: (lat: number, lng: number, radius = 10, area?: string) => {
     const p = new URLSearchParams({ lat: String(lat), lng: String(lng), radius: String(radius) })
+    if (area) p.set('area', area)
     return request<DiscoverCountData>(`/discover/count?${p}`)
   },
 
   /** Returns null when backend responds 204 (all nearby people already seen) */
-  discoverNext: (lat: number, lng: number, radius = 10, seen: number[] = []) => {
+  discoverNext: (lat: number, lng: number, radius = 10, seen: number[] = [], area?: string) => {
     const p = new URLSearchParams({ lat: String(lat), lng: String(lng), radius: String(radius) })
     if (seen.length) p.set('seen', seen.join(','))
+    if (area) p.set('area', area)
     return requestOptional<DiscoverProfile>(`/discover/next?${p}`)
   },
 
@@ -260,5 +279,18 @@ export const api = {
   rejectRequest: (requestId: number) =>
     request<ConnectionRequestData>(`/connections/requests/${requestId}/reject`, {
       method: 'PATCH',
+    }),
+
+  getUserProfile: (userId: number) =>
+    request<UserProfile>(`/discover/profile/${userId}`),
+
+  cancelSentRequest: (requestId: number) =>
+    request<{ requestId: number }>(`/connections/requests/${requestId}`, {
+      method: 'DELETE',
+    }),
+
+  removeConnection: (requestId: number) =>
+    request<{ requestId: number }>(`/connections/${requestId}`, {
+      method: 'DELETE',
     }),
 }
